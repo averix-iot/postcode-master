@@ -47,6 +47,21 @@ jobs:
       - name: Synchronise postcode data
         run: python scripts/sync.py
 
+      - name: Prepare route calculator
+        env:
+          GEOAPIFY_API_KEY: ${{ secrets.GEOAPIFY_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json, os, shutil
+          from pathlib import Path
+          out = Path('_site')
+          key = os.environ.get('GEOAPIFY_API_KEY', '').strip()
+          shutil.copyfile('site/route.js', out / 'route.js')
+          (out / 'route-config.js').write_text('window.AVERIX_ROUTE_CONFIG = ' + json.dumps({'apiKey': key}) + ';\n', encoding='utf-8')
+          print('Route calculator configured.' if key else 'No Geoapify secret configured; postcode finder remains available.')
+          PY
+          node --check _site/route.js
+
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
