@@ -29,7 +29,7 @@ jobs:
           curl --fail --silent --show-error --location \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/main" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \
             -o "$RUNNER_TEMP/source.tar.gz"
 
           tar -xzf "$RUNNER_TEMP/source.tar.gz" \
@@ -61,6 +61,24 @@ jobs:
           print('Route calculator configured.' if key else 'No Geoapify secret configured; postcode finder remains available.')
           PY
           node --check _site/route.js
+
+      - name: Verify published HTML
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          source = Path('site/index.html').read_bytes()
+          published = Path('_site/index.html').read_bytes()
+          if source != published:
+              raise SystemExit('Published HTML does not match the source')
+          html = published.decode('utf-8')
+          footer = re.search(r'<footer\b[^>]*>.*?</footer>', html, re.S)
+          if not footer or 'Postcode data:' in footer.group(0) or 'MCMC / data.gov.my' in footer.group(0):
+              raise SystemExit('Outdated footer detected; refusing deployment')
+          if 'href="credits.html"' not in html or not Path('_site/credits.html').is_file():
+              raise SystemExit('Data attribution page missing; refusing deployment')
+          print('Verified: updated footer and separate data credits page.')
+          PY
 
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
