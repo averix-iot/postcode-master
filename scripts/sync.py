@@ -28,6 +28,7 @@ def main():
     rows = parse(raw)
     OUT.mkdir(exist_ok=True)
     shutil.copyfile(ROOT/'site'/'index.html', OUT/'index.html')
+    shutil.copyfile(ROOT/'site'/'credits.html', OUT/'credits.html')
     (OUT/'postcodes.json').write_text(json.dumps(rows, ensure_ascii=False, separators=(',',':')), encoding='utf-8')
     meta = {'source':SOURCE,'catalogue':'https://data.gov.my/data-catalogue/poskod','provider':'MCMC','license':'CC BY 4.0','retrieved_at':datetime.now(timezone.utc).isoformat(),'records':len(rows)}
     (OUT/'metadata.json').write_text(json.dumps(meta, indent=2), encoding='utf-8')
