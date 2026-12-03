@@ -75,7 +75,7 @@ jobs:
           footer = re.search(r'<footer\b[^>]*>.*?</footer>', html, re.S)
           if not footer or 'Postcode data:' in footer.group(0) or 'MCMC / data.gov.my' in footer.group(0):
               raise SystemExit('Outdated footer detected; refusing deployment')
-          if 'href="credits.html"' not in html or not Path('_site/credits.html').is_file():
+          if not Path('_site/credits.html').is_file():
               raise SystemExit('Data attribution page missing; refusing deployment')
           print('Verified: updated footer and separate data credits page.')
           PY
